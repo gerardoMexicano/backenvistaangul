@@ -21,3 +21,22 @@ class ProductCreate(BaseModel):
 
 class ProductUpdateStock(BaseModel):
     stock: int = Field(..., ge=0)
+
+class UserResponse(BaseModel):
+    id: int
+    name: str
+    email: str
+    role: str
+    active: bool
+
+    class Config:
+        from_attributes = True
+
+class UserCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=100)
+    email: str = Field(..., min_length=3, max_length=150)
+    role: str = Field(..., min_length=1, max_length=50)
+
+class UserUpdateStatus(BaseModel):
+    active: bool
+

@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List
-from src.adapters.driven.repository import InMemoryProductRepository
-from src.application.services import ProductApplicationService
-from src.adapters.driving.schemas import ProductResponse, ProductCreate, ProductUpdateStock
+from src.adapters.driven.repository import InMemoryProductRepository, InMemoryUserRepository
+from src.application.services import ProductApplicationService, UserApplicationService
+from src.adapters.driving.schemas import ProductResponse, ProductCreate, ProductUpdateStock, UserResponse, UserCreate, UserUpdateStatus
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -48,3 +48,45 @@ def delete_product(product_id: int, service: ProductApplicationService = Depends
     success = service.remove_product(product_id)
     if not success:
         raise HTTPException(status_code=404, detail="Product not found")
+
+
+user_router = APIRouter(prefix="/users", tags=["users"])
+
+# Singleton repository for users
+_user_repo = InMemoryUserRepository()
+
+def get_user_service() -> UserApplicationService:
+    return UserApplicationService(_user_repo)
+
+@user_router.get("/", response_model=List[UserResponse])
+def list_users(service: UserApplicationService = Depends(get_user_service)):
+    return service.list_users()
+
+@user_router.get("/{user_id}", response_model=UserResponse)
+def get_user(user_id: int, service: UserApplicationService = Depends(get_user_service)):
+    user = service.get_user(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+@user_router.post("/", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+def create_user(user_in: UserCreate, service: UserApplicationService = Depends(get_user_service)):
+    return service.create_user(
+        name=user_in.name,
+        email=user_in.email,
+        role=user_in.role
+    )
+
+@user_router.put("/{user_id}/status", response_model=UserResponse)
+def update_status(user_id: int, update_in: UserUpdateStatus, service: UserApplicationService = Depends(get_user_service)):
+    user = service.update_user_status(user_id, update_in.active)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+@user_router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_user(user_id: int, service: UserApplicationService = Depends(get_user_service)):
+    success = service.remove_user(user_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="User not found")
+

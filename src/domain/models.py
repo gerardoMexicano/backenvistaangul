@@ -14,3 +14,12 @@ class Product:
         if new_stock < 0:
             raise ValueError("Stock cannot be negative")
         self.stock = new_stock
+
+@dataclass
+class User:
+    id: Optional[int]
+    name: str
+    email: str
+    role: str
+    active: bool = True
+
