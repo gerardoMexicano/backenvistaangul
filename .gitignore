@@ -1,0 +1,22 @@
+# Python virtual environment
+.venv/
+env/
+ENV/
+venv/
+
+# Pycache / Compiled bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Testing / Cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS/IDE metadata
+.DS_Store
+.vscode/
+.idea/
+*.log
