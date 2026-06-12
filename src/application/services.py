@@ -1,6 +1,6 @@
 from typing import List, Optional
-from src.domain.models import Product, User, Document
-from src.domain.ports import ProductRepository, UserRepository, DocumentRepository
+from src.domain.models import Product, User, Document, UserAut
+from src.domain.ports import ProductRepository, UserRepository, DocumentRepository, UserAutRepository
 
 class ProductApplicationService:
     def __init__(self, repository: ProductRepository):
@@ -94,3 +94,40 @@ class DocumentApplicationService:
     def remove_document(self, doc_id: int) -> bool:
         return self._repository.delete(doc_id)
 
+
+class UserAutApplicationService:
+    def __init__(self, repository: UserAutRepository):
+        self._repository = repository
+
+    def list_users(self) -> List[UserAut]:
+        return self._repository.get_all()
+
+    def get_user(self, user_id: int) -> Optional[UserAut]:
+        return self._repository.get_by_id(user_id)
+
+    def create_user(self, username: str, password: str, company: str, role: str, isspecial: bool, special: str) -> UserAut:
+        user = UserAut(
+            id=None,
+            username=username,
+            password=password,
+            company=company,
+            role=role,
+            isspecial=isspecial,
+            special=special
+        )
+        return self._repository.save(user)
+
+    def update_user(self, user_id: int, username: str, password: str, company: str, role: str, isspecial: bool, special: str) -> Optional[UserAut]:
+        user = self._repository.get_by_id(user_id)
+        if not user:
+            return None
+        user.username = username
+        user.password = password
+        user.company = company
+        user.role = role
+        user.isspecial = isspecial
+        user.special = special
+        return self._repository.save(user)
+
+    def remove_user(self, user_id: int) -> bool:
+        return self._repository.delete(user_id)

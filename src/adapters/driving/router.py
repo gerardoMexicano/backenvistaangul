@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List
-from src.adapters.driven.repository import InMemoryProductRepository, InMemoryUserRepository, InMemoryDocumentRepository
-from src.application.services import ProductApplicationService, UserApplicationService, DocumentApplicationService
+from src.adapters.driven.repository import InMemoryProductRepository, InMemoryUserRepository, InMemoryDocumentRepository, InMemoryUserAutRepository
+from src.application.services import ProductApplicationService, UserApplicationService, DocumentApplicationService, UserAutApplicationService
 from src.adapters.driving.schemas import (
     ProductResponse, ProductCreate, ProductUpdateStock, 
     UserResponse, UserCreate, UserUpdateStatus,
-    DocumentResponse, DocumentCreate, DocumentUpdateStatus
+    DocumentResponse, DocumentCreate, DocumentUpdateStatus,
+    UserAutResponse, UserAutCreate, UserAutUpdate
 )
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -137,3 +138,54 @@ def delete_document(doc_id: int, service: DocumentApplicationService = Depends(g
     if not success:
         raise HTTPException(status_code=404, detail="Document not found")
 
+
+userauts_router = APIRouter(prefix="/usuariosaut", tags=["usuariosaut"])
+
+# Singleton repository for useraut
+_useraut_repo = InMemoryUserAutRepository()
+
+def get_useraut_service() -> UserAutApplicationService:
+    return UserAutApplicationService(_useraut_repo)
+
+@userauts_router.get("/", response_model=List[UserAutResponse])
+def list_userauts(service: UserAutApplicationService = Depends(get_useraut_service)):
+    return service.list_users()
+
+@userauts_router.get("/{user_id}", response_model=UserAutResponse)
+def get_useraut(user_id: int, service: UserAutApplicationService = Depends(get_useraut_service)):
+    user = service.get_user(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="UserAut not found")
+    return user
+
+@userauts_router.post("/", response_model=UserAutResponse, status_code=status.HTTP_201_CREATED)
+def create_useraut(user_in: UserAutCreate, service: UserAutApplicationService = Depends(get_useraut_service)):
+    return service.create_user(
+        username=user_in.username,
+        password=user_in.password,
+        company=user_in.company,
+        role=user_in.role,
+        isspecial=user_in.isspecial,
+        special=user_in.special
+    )
+
+@userauts_router.put("/{user_id}", response_model=UserAutResponse)
+def update_useraut(user_id: int, user_in: UserAutUpdate, service: UserAutApplicationService = Depends(get_useraut_service)):
+    user = service.update_user(
+        user_id=user_id,
+        username=user_in.username,
+        password=user_in.password,
+        company=user_in.company,
+        role=user_in.role,
+        isspecial=user_in.isspecial,
+        special=user_in.special
+    )
+    if not user:
+        raise HTTPException(status_code=404, detail="UserAut not found")
+    return user
+
+@userauts_router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_useraut(user_id: int, service: UserAutApplicationService = Depends(get_useraut_service)):
+    success = service.remove_user(user_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="UserAut not found")

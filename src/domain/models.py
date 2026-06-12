@@ -25,6 +25,17 @@ class User:
 
 
 @dataclass
+class UserAut:
+    id: Optional[int]
+    username: str
+    password: str
+    company: str
+    role: str
+    isspecial: bool
+    special: str
+
+
+@dataclass
 class Document:
     id: Optional[int]
     title: str

@@ -61,3 +61,31 @@ class DocumentCreate(BaseModel):
 class DocumentUpdateStatus(BaseModel):
     status: str = Field(..., min_length=1, max_length=50)
 
+
+class UserAutResponse(BaseModel):
+    id: int
+    username: str
+    password: str
+    company: str
+    role: str
+    isspecial: bool
+    special: str
+
+    class Config:
+        from_attributes = True
+
+class UserAutCreate(BaseModel):
+    username: str = Field(..., min_length=1, max_length=100)
+    password: str = Field(..., min_length=1, max_length=200)
+    company: str = Field(..., min_length=1, max_length=150)
+    role: str = Field(..., min_length=1, max_length=50)
+    isspecial: bool = False
+    special: str = Field(default="", max_length=500)
+
+class UserAutUpdate(BaseModel):
+    username: str = Field(..., min_length=1, max_length=100)
+    password: str = Field(..., min_length=1, max_length=200)
+    company: str = Field(..., min_length=1, max_length=150)
+    role: str = Field(..., min_length=1, max_length=50)
+    isspecial: bool = False
+    special: str = Field(default="", max_length=500)

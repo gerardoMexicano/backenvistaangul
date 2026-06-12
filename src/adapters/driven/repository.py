@@ -1,6 +1,6 @@
 from typing import List, Optional, Dict
-from src.domain.models import Product, User, Document
-from src.domain.ports import ProductRepository, UserRepository, DocumentRepository
+from src.domain.models import Product, User, Document, UserAut
+from src.domain.ports import ProductRepository, UserRepository, DocumentRepository, UserAutRepository
 
 class InMemoryProductRepository(ProductRepository):
     def __init__(self):
@@ -91,3 +91,33 @@ class InMemoryDocumentRepository(DocumentRepository):
             return True
         return False
 
+
+class InMemoryUserAutRepository(UserAutRepository):
+    def __init__(self):
+        # Seed initial mock useraut data
+        self._users: Dict[int, UserAut] = {
+            1: UserAut(1, "admin", "admin123", "TechCorp SA", "Administrator", True, "Full system access granted"),
+            2: UserAut(2, "jdoe", "pass456", "DevStudio LLC", "Developer", False, ""),
+            3: UserAut(3, "msmith", "secure789", "DataAnalytics Inc", "Analyst", True, "Access to special reports"),
+            4: UserAut(4, "guest_user", "guest", "External Partners", "Guest", False, ""),
+        }
+        self._next_id = 5
+
+    def get_all(self) -> List[UserAut]:
+        return list(self._users.values())
+
+    def get_by_id(self, user_id: int) -> Optional[UserAut]:
+        return self._users.get(user_id)
+
+    def save(self, user: UserAut) -> UserAut:
+        if user.id is None:
+            user.id = self._next_id
+            self._next_id += 1
+        self._users[user.id] = user
+        return user
+
+    def delete(self, user_id: int) -> bool:
+        if user_id in self._users:
+            del self._users[user_id]
+            return True
+        return False
