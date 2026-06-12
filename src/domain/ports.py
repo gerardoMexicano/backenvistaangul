@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import List, Optional
-from src.domain.models import Product, User
+from src.domain.models import Product, User, Document
 
 class ProductRepository(ABC):
     @abstractmethod
@@ -34,5 +34,22 @@ class UserRepository(ABC):
 
     @abstractmethod
     def delete(self, user_id: int) -> bool:
+        pass
+
+class DocumentRepository(ABC):
+    @abstractmethod
+    def get_all(self) -> List[Document]:
+        pass
+
+    @abstractmethod
+    def get_by_id(self, doc_id: int) -> Optional[Document]:
+        pass
+
+    @abstractmethod
+    def save(self, doc: Document) -> Document:
+        pass
+
+    @abstractmethod
+    def delete(self, doc_id: int) -> bool:
         pass
 

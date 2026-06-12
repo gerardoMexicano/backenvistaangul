@@ -7,7 +7,7 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from src.config import settings
-from src.adapters.driving.router import router as product_router, user_router
+from src.adapters.driving.router import router as product_router, user_router, document_router
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -27,6 +27,7 @@ app.add_middleware(
 # Register routes
 app.include_router(product_router, prefix="/api")
 app.include_router(user_router, prefix="/api")
+app.include_router(document_router, prefix="/api")
 
 @app.get("/")
 def read_root():

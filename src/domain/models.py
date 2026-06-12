@@ -23,3 +23,17 @@ class User:
     role: str
     active: bool = True
 
+
+@dataclass
+class Document:
+    id: Optional[int]
+    title: str
+    type: str
+    size: str
+    status: str
+    author: str
+
+    def update_status(self, new_status: str) -> None:
+        self.status = new_status
+
+

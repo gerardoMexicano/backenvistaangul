@@ -1,8 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List
-from src.adapters.driven.repository import InMemoryProductRepository, InMemoryUserRepository
-from src.application.services import ProductApplicationService, UserApplicationService
-from src.adapters.driving.schemas import ProductResponse, ProductCreate, ProductUpdateStock, UserResponse, UserCreate, UserUpdateStatus
+from src.adapters.driven.repository import InMemoryProductRepository, InMemoryUserRepository, InMemoryDocumentRepository
+from src.application.services import ProductApplicationService, UserApplicationService, DocumentApplicationService
+from src.adapters.driving.schemas import (
+    ProductResponse, ProductCreate, ProductUpdateStock, 
+    UserResponse, UserCreate, UserUpdateStatus,
+    DocumentResponse, DocumentCreate, DocumentUpdateStatus
+)
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -89,4 +93,47 @@ def delete_user(user_id: int, service: UserApplicationService = Depends(get_user
     success = service.remove_user(user_id)
     if not success:
         raise HTTPException(status_code=404, detail="User not found")
+
+
+document_router = APIRouter(prefix="/documents", tags=["documents"])
+
+# Singleton repository for documents
+_doc_repo = InMemoryDocumentRepository()
+
+def get_doc_service() -> DocumentApplicationService:
+    return DocumentApplicationService(_doc_repo)
+
+@document_router.get("/", response_model=List[DocumentResponse])
+def list_documents(service: DocumentApplicationService = Depends(get_doc_service)):
+    return service.list_documents()
+
+@document_router.get("/{doc_id}", response_model=DocumentResponse)
+def get_document(doc_id: int, service: DocumentApplicationService = Depends(get_doc_service)):
+    doc = service.get_document(doc_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+    return doc
+
+@document_router.post("/", response_model=DocumentResponse, status_code=status.HTTP_201_CREATED)
+def create_document(doc_in: DocumentCreate, service: DocumentApplicationService = Depends(get_doc_service)):
+    return service.create_document(
+        title=doc_in.title,
+        type=doc_in.type,
+        size=doc_in.size,
+        status=doc_in.status,
+        author=doc_in.author
+    )
+
+@document_router.put("/{doc_id}/status", response_model=DocumentResponse)
+def update_document_status(doc_id: int, update_in: DocumentUpdateStatus, service: DocumentApplicationService = Depends(get_doc_service)):
+    doc = service.update_document_status(doc_id, update_in.status)
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+    return doc
+
+@document_router.delete("/{doc_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_document(doc_id: int, service: DocumentApplicationService = Depends(get_doc_service)):
+    success = service.remove_document(doc_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="Document not found")
 

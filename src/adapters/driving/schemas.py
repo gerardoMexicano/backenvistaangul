@@ -40,3 +40,24 @@ class UserCreate(BaseModel):
 class UserUpdateStatus(BaseModel):
     active: bool
 
+class DocumentResponse(BaseModel):
+    id: int
+    title: str
+    type: str
+    size: str
+    status: str
+    author: str
+
+    class Config:
+        from_attributes = True
+
+class DocumentCreate(BaseModel):
+    title: str = Field(..., min_length=1, max_length=150)
+    type: str = Field(..., min_length=1, max_length=50)
+    size: str = Field(..., min_length=1, max_length=50)
+    status: str = Field(..., min_length=1, max_length=50)
+    author: str = Field(..., min_length=1, max_length=100)
+
+class DocumentUpdateStatus(BaseModel):
+    status: str = Field(..., min_length=1, max_length=50)
+

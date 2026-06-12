@@ -1,6 +1,6 @@
 from typing import List, Optional
-from src.domain.models import Product, User
-from src.domain.ports import ProductRepository, UserRepository
+from src.domain.models import Product, User, Document
+from src.domain.ports import ProductRepository, UserRepository, DocumentRepository
 
 class ProductApplicationService:
     def __init__(self, repository: ProductRepository):
@@ -14,12 +14,12 @@ class ProductApplicationService:
 
     def create_product(self, name: str, description: str, price: float, stock: int, category: str) -> Product:
         product = Product(
-            id=None,
-            name=name,
-            description=description,
-            price=price,
-            stock=stock,
-            category=category
+             id=None,
+             name=name,
+             description=description,
+             price=price,
+             stock=stock,
+             category=category
         )
         return self._repository.save(product)
 
@@ -45,11 +45,11 @@ class UserApplicationService:
 
     def create_user(self, name: str, email: str, role: str) -> User:
         user = User(
-            id=None,
-            name=name,
-            email=email,
-            role=role,
-            active=True
+             id=None,
+             name=name,
+             email=email,
+             role=role,
+             active=True
         )
         return self._repository.save(user)
 
@@ -62,4 +62,35 @@ class UserApplicationService:
 
     def remove_user(self, user_id: int) -> bool:
         return self._repository.delete(user_id)
+
+class DocumentApplicationService:
+    def __init__(self, repository: DocumentRepository):
+        self._repository = repository
+
+    def list_documents(self) -> List[Document]:
+        return self._repository.get_all()
+
+    def get_document(self, doc_id: int) -> Optional[Document]:
+        return self._repository.get_by_id(doc_id)
+
+    def create_document(self, title: str, type: str, size: str, status: str, author: str) -> Document:
+        doc = Document(
+            id=None,
+            title=title,
+            type=type,
+            size=size,
+            status=status,
+            author=author
+        )
+        return self._repository.save(doc)
+
+    def update_document_status(self, doc_id: int, status: str) -> Optional[Document]:
+        doc = self._repository.get_by_id(doc_id)
+        if not doc:
+            return None
+        doc.update_status(status)
+        return self._repository.save(doc)
+
+    def remove_document(self, doc_id: int) -> bool:
+        return self._repository.delete(doc_id)
 

@@ -1,6 +1,6 @@
 from typing import List, Optional, Dict
-from src.domain.models import Product, User
-from src.domain.ports import ProductRepository, UserRepository
+from src.domain.models import Product, User, Document
+from src.domain.ports import ProductRepository, UserRepository, DocumentRepository
 
 class InMemoryProductRepository(ProductRepository):
     def __init__(self):
@@ -58,6 +58,36 @@ class InMemoryUserRepository(UserRepository):
     def delete(self, user_id: int) -> bool:
         if user_id in self._users:
             del self._users[user_id]
+            return True
+        return False
+
+class InMemoryDocumentRepository(DocumentRepository):
+    def __init__(self):
+        # Seed initial mock documents
+        self._documents: Dict[int, Document] = {
+            1: Document(1, "Factura A-102", "PDF", "1.2 MB", "Pending", "Salem"),
+            2: Document(2, "Contrato de Arrendamiento", "Word", "450 KB", "Approved", "Jane Doe"),
+            3: Document(3, "Manual de Usuario", "PDF", "5.1 MB", "Draft", "John Smith"),
+            4: Document(4, "Balance General 2025", "Excel", "12.5 MB", "Pending", "Jane Doe"),
+        }
+        self._next_id = 5
+
+    def get_all(self) -> List[Document]:
+        return list(self._documents.values())
+
+    def get_by_id(self, doc_id: int) -> Optional[Document]:
+        return self._documents.get(doc_id)
+
+    def save(self, doc: Document) -> Document:
+        if doc.id is None:
+            doc.id = self._next_id
+            self._next_id += 1
+        self._documents[doc.id] = doc
+        return doc
+
+    def delete(self, doc_id: int) -> bool:
+        if doc_id in self._documents:
+            del self._documents[doc_id]
             return True
         return False
 
